@@ -1,37 +1,33 @@
 package edu.upc.essi.catalog.optimizer;
 
+import java.lang.invoke.MethodHandles;
+import java.util.Set;
+
+import org.hypergraphdb.HyperGraph;
+import org.hypergraphdb.util.Pair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.google.common.collect.Sets;
+
 import aima.core.search.framework.SearchAgent;
-import aima.core.search.framework.SearchForActions;
 import aima.core.search.framework.problem.Problem;
 import aima.core.search.local.HillClimbingSearch;
-import edu.upc.essi.catalog.IO.python.SolverCaller;
-import edu.upc.essi.catalog.IO.python.SolverWriter;
 import edu.upc.essi.catalog.constants.Const;
-import edu.upc.essi.catalog.core.constructs.*;
-import edu.upc.essi.catalog.core.constructs.DataIndexMetadata.DataType;
-import edu.upc.essi.catalog.cost.CostResult;
+import edu.upc.essi.catalog.cost.QueryBounds;
 import edu.upc.essi.catalog.generators.GenerateRandomDesign;
-import edu.upc.essi.catalog.metadata.GenerateMetadata;
+import edu.upc.essi.catalog.ops.GraphRegistry;
 import edu.upc.essi.catalog.ops.Graphoperations;
 import edu.upc.essi.catalog.optimizer.costfunctions.NormalizedWeightedSum_DG;
 import edu.upc.essi.catalog.optimizer.costfunctions.SingletonMultiObjectiveDesignGoal;
-import edu.upc.essi.catalog.query.calculation.QueryCalculator;
-import org.apache.commons.lang3.mutable.MutableDouble;
-import org.assertj.core.util.Sets;
-import org.hypergraphdb.HGHandle;
-import org.hypergraphdb.HyperGraph;
-import org.hypergraphdb.util.Pair;
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.testng.collections.Lists;
+import edu.upc.essi.server.WebServer;
 
-import java.io.File;
-import java.util.*;
-
+/** One restart of shotgun hill climbing: a random design improved until a local optimum. */
 public class WorkflowExecutions {
+	private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass().getSimpleName());
 
+	/** Canonical forms of the designs seen in the current climb (see DocDesignActionsFunction). */
 	public static Set<String> usedConfigurations;
-
 	public static Set<String> optimalConfigurations;
 	public static Set<String> worstConfigurations;
 	public static double optimalh;
@@ -41,40 +37,54 @@ public class WorkflowExecutions {
 		new WorkflowExecutions().run();
 	}
 
+	/** A restart with the configured weights and schema (see {@link Const}). */
 	public Pair<String, Double> run() {
+		double[] w = Const.WEIGHTS;
+		return run(w[0], w[1], w[2], w[3], Const.SCHEMA_LOCATION, Const.HG_LOCATION_BOOK);
+	}
 
+	/**
+	 * Run one restart.
+	 *
+	 * @return the final design ({@link Graphoperations#stringDesign}: its first line is the
+	 *         location of the design's database, which is kept and must be deleted by the
+	 *         caller) and its loss; {@code null} if the restart failed.
+	 */
+	public Pair<String, Double> run(double query, double size, double depth, double heterogeneity,
+			String schema, String location) {
 		usedConfigurations = Sets.newHashSet();
-		HyperGraph out = null;
 		optimalConfigurations = Sets.newHashSet();
 		worstConfigurations = Sets.newHashSet();
 		optimalh = Double.POSITIVE_INFINITY;
 		worsth = Double.NEGATIVE_INFINITY;
-		Pair<String, Double> val = null;
-		//GenerateRandomDesign generator = new GenerateRandomDesign();
+		String schemaPath = schema == null ? Const.SCHEMA_LOCATION : schema;
+		String workloadPath = WebServer.getWorkload() == null ? Const.WL_LOCATION : WebServer.getWorkload();
 		try {
-			// Generate a random design
-			//generator.main(new String[]{});
-			//HyperGraph graph = new HyperGraph(Const.HG_LOCATION_BOOK+File.separator+UUID.randomUUID().toString());
-			HyperGraph G = GenerateRandomDesign.get();
-			SingletonMultiObjectiveDesignGoal.INSTANCE.init(new NormalizedWeightedSum_DG(G,0.8,0.1,0.05,0.05));
-
-			Problem problem = new Problem(G,new DocDesignActionsFunction(),new DocDesignResultsFunction(),new DocDesignGoalTest());
-			HillClimbingSearch search =  new HillClimbingSearch(new DocDesignHeuristic());
-			SearchAgent agent = new SearchAgent(problem,search);
-			out = (HyperGraph)search.getLastSearchState();
-			 val = new Pair<>(Graphoperations.stringDesign(out), SingletonMultiObjectiveDesignGoal.INSTANCE.getDG().evaluate(out));
-			G.close();
+			QueryBounds.setCurrent(QueryBounds.forRun(schemaPath, workloadPath));
+			HyperGraph G = GenerateRandomDesign.get(location, schemaPath);
+			usedConfigurations.add(Graphoperations.canonicalDesign(G));
+			SingletonMultiObjectiveDesignGoal.INSTANCE
+					.init(new NormalizedWeightedSum_DG(G, query, size, depth, heterogeneity));
+			Problem problem = new Problem(G, new DocDesignActionsFunction(), new DocDesignResultsFunction(),
+					new DocDesignGoalTest());
+			HillClimbingSearch search = new HillClimbingSearch(new DocDesignHeuristic());
+			new SearchAgent(problem, search);
+			HyperGraph out = (HyperGraph) search.getLastSearchState();
+			Pair<String, Double> val = new Pair<>(Graphoperations.stringDesign(out),
+					SingletonMultiObjectiveDesignGoal.INSTANCE.getDG().evaluate(out));
+			GraphRegistry.releaseAllExcept(out);
+			GraphRegistry.forget(out);
 			out.close();
+			return val;
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			logger.error("restart failed", e);
+			GraphRegistry.releaseAllExcept();
+			return null;
 		}
-
-		
-		return val ;
 	}
 
-
-
-
+	/** Location of the design database of a {@link #run} result. */
+	public static String location(Pair<String, Double> result) {
+		return result == null ? null : result.getFirst().split("\n")[0];
+	}
 }

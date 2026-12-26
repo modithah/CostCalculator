@@ -47,7 +47,8 @@ public class GenerateRandomDesign {
 		// TODO Auto-generated method stub
 		File serverDir = new File(location );
 //		FileUtils.cleanDirectory(serverDir);
-		HyperGraph graph = new HyperGraph(serverDir.getAbsolutePath()+ File.separator + UUID.randomUUID().toString());
+		HyperGraph graph = edu.upc.essi.catalog.ops.GraphRegistry.register(
+				new HyperGraph(serverDir.getAbsolutePath() + File.separator + UUID.randomUUID().toString()));
 //		LoadGraph.LoadBaseFromJSONFile("data/schemas/booksample2.json",graph);
 		LoadGraph.LoadBaseFromJSONFile(schema,graph);
 		Atom dummyAtom = new Atom();

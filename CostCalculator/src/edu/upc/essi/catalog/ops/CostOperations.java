@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.hypergraphdb.HGHandle;
@@ -30,7 +31,7 @@ public final class CostOperations {
 
 //		2("Handle is sss" + hyperedgehandle);
 
-        HyperGraph graph = Const.graph;
+        HyperGraph graph = Const.graph();
 //		IncidenceSet incidence = graph.getIncidenceSet(hyperedgehandle);
 
 //        HGSearchResult<Object> incidence = graph.find(hg.contains(hyperedgehandle));
@@ -172,7 +173,7 @@ public final class CostOperations {
     public static double CalculateCounts(HGHandle hyperedgehandle, HGHandle childHandle) {
 
         double multiplier = 1.0;
-        HyperGraph graph = Const.graph;
+        HyperGraph graph = Const.graph();
         Hyperedge hyperedge = graph.get(hyperedgehandle);
         if (hyperedge.getType() == HyperedgeTypeEnum.SecondLevel) {
             multiplier = ((Atom) graph.get(hyperedge.getRoot())).getCount();
@@ -219,7 +220,10 @@ public final class CostOperations {
                         HGHandle pHandle = e.getParents().get(0);
 //                                Graphoperations.getParentHyperedges(graph, graph.getHandle(e)).get(0);
                         Hyperedge p = ((Hyperedge) graph.get(pHandle));
-                        size = ((Hyperedge) e).getName().length() * CalculateMultiplier(graph, p, graph.get(p.getRoot()));
+                        // the key name is stored once per embedded instance; the caller multiplies
+                        // this size by the number of instances (it used to be multiplied by the
+                        // parent's document count here as well, i.e. counted count^2 times)
+                        size = ((Hyperedge) e).getName().length();
                     }
                     break;
                 default:
@@ -251,7 +255,7 @@ public final class CostOperations {
 //				}
 
                 for (Atom key : result.getSecond().keySet()) {
-                    map.put(key, result.getSecond().get(key) * multiplier);
+                    map.merge(key, result.getSecond().get(key) * multiplier, Double::sum);
                 }
 
             }
@@ -286,6 +290,15 @@ public final class CostOperations {
                     multiplier = getMultiplierForLeaf(graph, child, tree) * root.getCount();
                 }
 
+            } else if (e.getType() == HyperedgeTypeEnum.Struct && child instanceof Atom) {
+                // e.g. a reference list (C_ID) stored inside an embedded document
+                Atom root = (Atom) graph.get(e.getRoot());
+                List<HGHandle> attributes = Graphoperations.getAttributesClass(graph, e.getRoot());
+                if (!(attributes.contains(graph.getHandle(child)) || root == child)) {
+                    ArrayList<RelStructure> relationships = makeRelStructures(graph, e);
+                    Tree<RelStructure> tree = makeTree(graph, e, relationships);
+                    multiplier = getMultiplierForLeaf(graph, child, tree);
+                }
             } else if (e.getType() == HyperedgeTypeEnum.Set) {
                 Hyperedge parentStruct = ((Hyperedge) graph
                         .get(Graphoperations.getParentHyperedges(graph, graph.getHandle(e)).get(0)));
@@ -330,44 +343,35 @@ public final class CostOperations {
         return multiplier;
     }
 
+    /**
+     * Product of the multiplicities on the path from the tree's root to the root/atom of
+     * {@code leafChild} (1 if it is not in the tree).
+     *
+     * (It used to multiply the multiplicities of every path ending at the atom, and for an atom
+     * in the middle of a path it multiplied from the atom down to the leaf instead of from the
+     * root to the atom.)
+     */
     private static double getMultiplierForLeaf(HyperGraph graph, Element leafChild, Tree<RelStructure> tree) {
-        double multiplier = 1.0;
-//        logger.info("#####" + leafChild.getName());
-        ArrayList<ArrayList<Node<RelStructure>>> paths = tree.getPathsFromRootToAnyLeaf();
-        boolean pathFound = false;
         Atom leafAtom = leafChild instanceof Hyperedge ? graph.get(((Hyperedge) leafChild).getRoot())
                 : (Atom) leafChild;
-        for (ArrayList<Node<RelStructure>> path : paths) {
-            if (path.get(path.size() - 1).getData().to == leafAtom) {
-                pathFound = true;
-                for (Node<RelStructure> node : path) {
-//                    logger.info(node.getData().from + "-->" + node.getData().to + "  " + node.getData().mult);
-                    HashMap<Atom, Double> map = node.getData().mult;
-                    if (map != null) {
-                        multiplier = multiplier * map.get(node.getData().to);
-                    }
+        double best = 1.0;
+        int bestDepth = Integer.MAX_VALUE; // shortest path wins (atoms can appear twice in cycles)
+        for (ArrayList<Node<RelStructure>> path : tree.getPathsFromRootToAnyLeaf()) {
+            double multiplier = 1.0;
+            for (int depth = 0; depth < path.size() && depth < bestDepth; depth++) {
+                Node<RelStructure> node = path.get(depth);
+                HashMap<Atom, Double> map = node.getData().mult;
+                if (map != null) {
+                    multiplier = multiplier * map.get(node.getData().to);
                 }
-            }
-        }
-        if (!pathFound) {
-            for (ArrayList<Node<RelStructure>> path : paths) {
-                for (Node<RelStructure> node : path) {
-                    if (node.getData().to == leafAtom) {
-                        pathFound = true;
-                    }
-                    if (pathFound) {
-                        HashMap<Atom, Double> map = node.getData().mult;
-                        if (map != null) {
-                            multiplier = multiplier * map.get(node.getData().to);
-                        }
-                    }
-                }
-                if (pathFound)
+                if (node.getData().to == leafAtom) {
+                    best = multiplier;
+                    bestDepth = depth;
                     break;
-
+                }
             }
         }
-        return multiplier;
+        return best;
     }
 
     private static ArrayList<RelStructure> makeRelStructures(HyperGraph graph, Hyperedge hyperedge) {
@@ -411,13 +415,13 @@ public final class CostOperations {
         Atom elm1 = graph.get(r.getTargetAt(0));
         Atom elm2 = graph.get(r.getTargetAt(1));
 
-        ArrayList<String> relorder = new ArrayList<>();
-        relorder.add(elm1.getName());
-        relorder.add(elm2.getName());
-        Collections.sort(relorder);
+        // {"A": {"B": "x~y"}}: each B relates to x A's (multiplicities[0]) and each A to y B's
+        // (multiplicities[1]). map.get(atom) is the number of `atom` instances reached from one
+        // instance of the other end. (These used to be looked up by the alphabetical order of the
+        // two atom names, which reversed every relationship declared from the "larger" name.)
         HashMap<Atom, Double> map = new HashMap<>();
-        map.put(elm1, r.getMultiplicities()[relorder.indexOf(elm1.getName())]);
-        map.put(elm2, r.getMultiplicities()[relorder.indexOf(elm2.getName())]);
+        map.put(elm1, r.getMultiplicities()[0]);
+        map.put(elm2, r.getMultiplicities()[1]);
 
         RelStructure st = new RelStructure(r, null);
         st.mult = map;
@@ -437,35 +441,54 @@ public final class CostOperations {
         return tree;
     }
 
+    /**
+     * Attach each relationship once, under the shallowest node it connects to (breadth first).
+     * Relationships that never connect to the tree are ignored.
+     *
+     * (It used to attach a relationship under every matching node, duplicating paths in cyclic
+     * structures, and looped forever on a relationship that never connected.)
+     */
     private static void addRelationshipToTree(ArrayList<RelStructure> relationships, Tree<RelStructure> tree) {
-//		logger.info(tree.getRoot().getData().to);
-//		logger.info(relationships.size());
-        while (!relationships.isEmpty()) {
-
-            RelStructure rel = relationships.remove(0);
-            boolean found = false;
-            for (Node<RelStructure> node : tree.getPostOrderTraversal()) {
-//				logger.info(node.getData().to);
-//				logger.info(rel.mult.keySet().contains(node.getData().to));
-                if (rel.mult.keySet().contains(node.getData().to)) {
-                    rel.from = node.getData().to;
+        ArrayList<RelStructure> pending = new ArrayList<>(relationships);
+        relationships.clear();
+        boolean progress = true;
+        while (!pending.isEmpty() && progress) {
+            progress = false;
+            for (Iterator<RelStructure> it = pending.iterator(); it.hasNext(); ) {
+                RelStructure rel = it.next();
+                Node<RelStructure> target = null;
+                LinkedList<Node<RelStructure>> queue = new LinkedList<>();
+                queue.add(tree.getRoot());
+                while (!queue.isEmpty() && target == null) {
+                    Node<RelStructure> node = queue.poll();
+                    if (rel.mult.keySet().contains(node.getData().to) && !onPathTo(node, rel)) {
+                        target = node;
+                    }
+                    queue.addAll(node.getChildren());
+                }
+                if (target != null) {
+                    rel.from = target.getData().to;
                     for (Atom a : rel.mult.keySet()) {
-                        if (a != node.getData().to) {
+                        if (a != target.getData().to) {
                             rel.to = a;
                         }
                     }
-                    node.addChild(new Node<RelStructure>(rel));
-                    found = true;
-//					logger.info("added " + relationships.size());
-//					break;
-                } else {
-
+                    target.addChild(new Node<RelStructure>(rel));
+                    it.remove();
+                    progress = true;
                 }
             }
-            if (!found) {
-                relationships.add(rel);
+        }
+    }
+
+    /** True if {@code rel} already leads into {@code node} or one of its ancestors. */
+    private static boolean onPathTo(Node<RelStructure> node, RelStructure rel) {
+        for (Node<RelStructure> n = node; n != null; n = n.getParent()) {
+            if (n.getData().rel != null && n.getData().rel == rel.rel) {
+                return true;
             }
         }
+        return false;
     }
 
 }

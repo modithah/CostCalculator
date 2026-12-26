@@ -7,7 +7,6 @@ import java.util.stream.Stream;
 import org.hypergraphdb.HGHandle;
 import org.hypergraphdb.HGPlainLink;
 
-import com.github.andrewoma.dexx.collection.HashMap;
 
 import edu.upc.essi.catalog.enums.CardinalityEnum;
 import edu.upc.essi.catalog.enums.MultiplicityEnum;

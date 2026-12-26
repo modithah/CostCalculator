@@ -19,7 +19,10 @@ public class DocDesignResultsFunction implements ResultFunction {
     @Override
     public Object result(Object o, Action a) {
         HyperGraph newG = null;
-        if (a instanceof UnionAction) {
+        if (a instanceof edu.upc.essi.catalog.optimizer.actions.AppliedAction) {
+            newG = ((edu.upc.essi.catalog.optimizer.actions.AppliedAction) a).getG(); // already transformed
+        }
+        else if (a instanceof UnionAction) {
             UnionAction uA = (UnionAction)a;
             newG = uA.getG();
             Transformations.union(newG,uA.getA(),uA.getB());

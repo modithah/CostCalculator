@@ -1,0 +1,5 @@
+# Solver service for the Java optimizer (API.py)
+flask>=3.0
+gekko>=1.0
+numpy>=1.26
+scipy>=1.11

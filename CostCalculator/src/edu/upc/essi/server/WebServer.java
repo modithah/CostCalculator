@@ -27,12 +27,14 @@ import java.nio.file.*;
 
 import static spark.Spark.*;
 
+import edu.upc.essi.catalog.constants.Const;
+
 public class WebServer {
 
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass().getSimpleName());
     private static String workload = null;
     private static String usecase =null;
-    private static File uploadDir = new File("C:\\hyper\\upload");
+    private static File uploadDir = new File(Const.UPLOAD_LOCATION);
     private double query=0.25;
     private double size=0.25;
     private double depth =0.25;
@@ -41,7 +43,7 @@ public class WebServer {
 
     public static void main(String[] args) {
         WebServer server = new WebServer();
-        uploadDir.mkdir();
+        uploadDir.mkdirs();
         server.startServer();
     }
 
@@ -57,7 +59,8 @@ public class WebServer {
 
         enableCORS("*", "*", "*");
 
-        get("/hello", (req, res) -> setWorkload("dsda"));
+        // health check (it used to set the workload path to "dsda", breaking every later run)
+        get("/hello", (req, res) -> "hello");
         get("/run/:iters",(req, res) ->{
             res.type("application/json");
             String pidString = req.params(":iters");
@@ -66,13 +69,17 @@ public class WebServer {
                 iters=Integer.parseInt(pidString);
             }
             JSONObject obj = ShotgunHillClimbing.run(query, size, depth, hetro, usecase, iters);
+            if (!obj.has("location")) {
+                res.status(500);
+                return obj;
+            }
             String loc = obj.getString("location");
             HyperGraph g = new HyperGraph(loc);
             CostResult cost = CostCalculator.calculateCost(g);
             JSONArray arr = new JSONArray();
-            JSONObject h = new JSONObject().put("param","Average heterogeneity").put("val",DepthandHeterogeniety.CalculateHeterogeniety(g));
+            JSONObject h = new JSONObject().put("param","Max heterogeneity").put("val",DepthandHeterogeniety.CalculateHeterogeniety(g));
             JSONObject q = new JSONObject().put("param","Query cost estimation").put("val",String.format("%.5f",cost.getQueryCosts().stream().reduce(Double::sum).get()));
-            JSONObject d = new JSONObject().put("param","Average Depth").put("val",DepthandHeterogeniety.CalculateDepth(g));
+            JSONObject d = new JSONObject().put("param","Max depth").put("val",DepthandHeterogeniety.CalculateDepth(g));
             JSONObject s = new JSONObject().put("param","Size estimation").put("val", String.format("%.2f", (cost.getStorageSize()/(1000000000)))+ " GB");
 
             arr.put(q).put(s).put(h).put(d);
@@ -83,6 +90,7 @@ public class WebServer {
             obj.put("design", Graphoperations.JSONDesign(g));
             obj.remove("location");
             g.close();
+            edu.upc.essi.catalog.ops.GraphRegistry.delete(loc);
             return obj;
         });
 

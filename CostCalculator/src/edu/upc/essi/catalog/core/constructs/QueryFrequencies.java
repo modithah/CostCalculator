@@ -34,6 +34,19 @@ public class QueryFrequencies {
 		this.queryFrequencies = queryFrequencies;
 	}
 
+	/** Indices (in workload order) of queries whose projections cannot all be reached. */
+	private final ArrayList<Integer> unanswered = new ArrayList<>();
+
+	public ArrayList<Integer> getUnanswered() {
+		return unanswered;
+	}
+
+	public void addUnanswered(int queryIndex) {
+		if (!unanswered.contains(queryIndex)) {
+			unanswered.add(queryIndex);
+		}
+	}
+
 	public void addQueryFrequency(ArrayList<Atom> query, HashMap<Hyperedge, Map<Atom, Double>> freq) {
 		Pair<ArrayList<Atom>, HashMap<Hyperedge, Map<Atom, Double>>> p = new Pair<>(query, freq);
 		queryFrequencies.add(p);

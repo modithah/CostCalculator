@@ -10,7 +10,8 @@ public class SizeComparator implements Comparator<Hyperedge>, Serializable {
 	@Override
 	public int compare(Hyperedge o1, Hyperedge o2) {
 		// TODO Auto-generated method stub
-		return (int) (o1.getSize()-o2.getSize());
+		// (an int cast of the difference overflowed for collections over 2 GB apart)
+		return Double.compare(o1.getSize(), o2.getSize());
 	}
 
 }

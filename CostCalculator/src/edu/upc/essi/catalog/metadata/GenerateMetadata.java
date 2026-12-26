@@ -9,7 +9,6 @@ import org.hypergraphdb.util.Pair;
 
 import edu.upc.essi.catalog.core.constructs.Atom;
 import edu.upc.essi.catalog.core.constructs.Hyperedge;
-import edu.upc.essi.catalog.cost.CostGenerator2;
 import edu.upc.essi.catalog.ops.CostOperations;
 import edu.upc.essi.catalog.ops.Graphoperations;
 import org.slf4j.Logger;
@@ -17,11 +16,9 @@ import org.slf4j.LoggerFactory;
 
 public final class GenerateMetadata {
 
-	CostGenerator2 c;
 
 	public GenerateMetadata() {
 		// TODO Auto-generated constructor stub
-		c = new CostGenerator2();
 	}
 	private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass().getSimpleName());
 

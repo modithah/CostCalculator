@@ -5,7 +5,8 @@ import org.hypergraphdb.HyperGraph;
 public class DesignGoal {
 
     public double evaluate(HyperGraph G) {
-        return Double.valueOf(null);
+        // (this was Double.valueOf(null), which throws a NullPointerException)
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " does not implement evaluate");
     }
 
 }
