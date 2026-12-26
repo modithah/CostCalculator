@@ -1,0 +1,24 @@
+{
+  "queries": [{
+    "name": "User ",
+    "frequency": 0.25,
+    "projections": ["B_NAME"],
+    "selectName": "B_ID"
+  },{
+    "name": "User Regions",
+    "frequency": 0.25,
+    "projections": ["B_ID","B_NAME"],
+    "selectName": "A_ID"
+  },{
+    "name": "Regions",
+    "frequency": 0.25,
+    "projections": ["A_NAME"],
+    "selectName": "A_ID"
+  },{
+    "name": "Region Users",
+    "frequency": 0.25,
+    "projections": ["A_ID","A_NAME"],
+    "selectName": "B_ID"
+  }
+  ]
+}

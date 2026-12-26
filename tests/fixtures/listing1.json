@@ -1,0 +1,8 @@
+{"collections": [
+  [{"root": "R_ID"}],
+  [{"root": "U_ID", "+atoms": ["R_ID"], "rels": ["R_IDandU_ID"]}],
+  [{"root": "P_ID", "+atoms": ["C_ID", "B_ID", "U_ID"],
+    "rels": ["P_IDandC_ID", "P_IDandB_ID", "U_IDandP_ID"]}],
+  [{"root": "C_ID", "+atoms": ["U_ID", "P_ID"], "rels": ["U_IDandC_ID", "P_IDandC_ID"]}],
+  [{"root": "B_ID", "+atoms": ["U_ID"], "rels": ["U_IDandB_ID"]}]
+]}

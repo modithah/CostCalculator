@@ -1,0 +1,52 @@
+[project]
+name = "docdesign"
+version = "2.1.0"
+description = "Automated multicriteria database design for document stores (DocDesign 2.0, rewritten in Python)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.36", "pandas>=2.2"]
+
+[project.scripts]
+docdesign = "docdesign.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "pyright>=1.1.370",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docdesign"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF009"]  # frozen dataclass defaults are immutable
+
+[tool.pyright]
+include = ["src", "tests"]
+# the UI needs the optional "ui" extra; the golden scripts need gekko (not a dependency)
+exclude = ["src/docdesign/ui", "tests/golden"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

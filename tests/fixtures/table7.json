@@ -1,0 +1,10 @@
+{"collections": [
+  [{"root": "U_ID", "rels": ["R_IDandU_ID"],
+    "children": [{"struct": {"root": "R_ID"}}]}],
+  [{"root": "P_ID", "+atoms": ["U_ID"], "rels": ["U_IDandP_ID"],
+    "children": [
+      {"list": {"rels": ["P_IDandB_ID"],
+                "structs": [{"root": "B_ID", "+atoms": ["U_ID"], "rels": ["U_IDandB_ID"]}]}},
+      {"list": {"rels": ["P_IDandC_ID"],
+                "structs": [{"root": "C_ID", "+atoms": ["U_ID"], "rels": ["U_IDandC_ID"]}]}}]}]
+]}

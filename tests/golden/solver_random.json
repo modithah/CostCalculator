@@ -1,0 +1,685 @@
+[
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 40.0,
+    "count": 50000.0,
+    "freq": 0.030015249005377803,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 50000.0,
+      "freq": 0.03707339511507274
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 127.0,
+    "count": 7500000.0,
+    "freq": 0.10121886584247111,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 7500000.0,
+      "freq": 0.058284129987389854
+     },
+     {
+      "name": "collection_2_index_2",
+      "primary": false,
+      "mult": 1.0,
+      "distinct": 7500000.0,
+      "freq": 0.14450210660566284
+     },
+     {
+      "name": "collection_2_index_3",
+      "primary": false,
+      "mult": 15.0,
+      "distinct": 112500000.0,
+      "freq": 0.21281956537706978
+     }
+    ]
+   },
+   {
+    "name": "collection_3",
+    "doc_size": 127.0,
+    "count": 1000.0,
+    "freq": 0.18703980703340745,
+    "indexes": [
+     {
+      "name": "collection_3_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.13376624313178007
+     },
+     {
+      "name": "collection_3_index_2",
+      "primary": false,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.09528063790176843
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.43608111233878,
+   "collection_2": 0.9909597262556613,
+   "collection_3": 0.007845044931000023,
+   "collection_1_index_1": 0.19027935617499991,
+   "collection_2_index_1": 0.957304115781032,
+   "collection_3_index_1": 0.0012986291951599949,
+   "collection_2_index_2": 0.82824813806824,
+   "collection_2_index_3": 0.9800458465291734,
+   "collection_3_index_2": 0.0009719277780400049
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 4000.0,
+    "count": 7500000.0,
+    "freq": 0.12050573636114721,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 75000000.0,
+      "freq": 0.2574559865237297
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 15000000.0,
+      "freq": 0.6220382771151232
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.9999283240053654,
+   "collection_1_index_1": 0.992227565500632,
+   "collection_1_index_2": 0.913550478433768
+  }
+ },
+ {
+  "memory": 1000000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 540.0,
+    "count": 7500000.0,
+    "freq": 0.16209332025804038,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 7500000.0,
+      "freq": 0.8379066797419595
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.80587931336,
+   "collection_1_index_1": 0.02160115466221335
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 540.0,
+    "count": 7500000.0,
+    "freq": 0.23446549750775628,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 7500000.0,
+      "freq": 0.44266406588314183
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 15.0,
+      "distinct": 112500000.0,
+      "freq": 0.18716352334140768
+     },
+     {
+      "name": "collection_1_index_3",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 75000000.0,
+      "freq": 0.1357069132676942
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.99752921825016,
+   "collection_1_index_1": 0.8546554154245387,
+   "collection_1_index_2": 0.9910904159574144,
+   "collection_1_index_3": 0.9903174311007088
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 1365.0,
+    "count": 1000.0,
+    "freq": 0.15454960186140845,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.10782795637627304
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 10000.0,
+      "freq": 0.2704309332479877
+     },
+     {
+      "name": "collection_1_index_3",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 3000.0,
+      "freq": 0.1297322187049551
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 40.0,
+    "count": 500000.0,
+    "freq": 0.05912149232341699,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 500000.0,
+      "freq": 0.27833779748595866
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": -0.3762613847360001,
+   "collection_2": 1.1055262828405241,
+   "collection_1_index_1": -0.0042023327365001695,
+   "collection_2_index_1": -5.0650211128931995,
+   "collection_1_index_2": -0.009122258046319942,
+   "collection_1_index_3": -0.005637176652679932
+  }
+ },
+ {
+  "memory": 213466880.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 1365.0,
+    "count": 500000.0,
+    "freq": 0.13895484462692334,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 500000.0,
+      "freq": 0.06012676595624654
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 5000000.0,
+      "freq": 0.09800856295756066
+     },
+     {
+      "name": "collection_1_index_3",
+      "primary": false,
+      "mult": 15.0,
+      "distinct": 7500000.0,
+      "freq": 0.08062489543855807
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 40.0,
+    "count": 1000.0,
+    "freq": 0.05887239223032642,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 10000.0,
+      "freq": 0.03977285714020482
+     },
+     {
+      "name": "collection_2_index_2",
+      "primary": false,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.0500381907877437
+     }
+    ]
+   },
+   {
+    "name": "collection_3",
+    "doc_size": 1365.0,
+    "count": 500000.0,
+    "freq": 0.14690448084084684,
+    "indexes": [
+     {
+      "name": "collection_3_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 500000.0,
+      "freq": 0.11690736442026566
+     },
+     {
+      "name": "collection_3_index_2",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 5000000.0,
+      "freq": 0.06641929151466791
+     },
+     {
+      "name": "collection_3_index_3",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 1500000.0,
+      "freq": 0.143370354086656
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.9204573926368,
+   "collection_2": 0.001595797504300167,
+   "collection_3": 0.9162876876256,
+   "collection_1_index_1": 0.22728957828500007,
+   "collection_3_index_1": 0.13140258545899997,
+   "collection_1_index_2": 0.490381079150104,
+   "collection_1_index_3": 0.6369690970715041,
+   "collection_2_index_1": 0.0047176176851200236,
+   "collection_2_index_2": 0.0003744126285999405,
+   "collection_3_index_2": 0.5867600817238481,
+   "collection_3_index_3": 0.16481367732247998
+  }
+ },
+ {
+  "memory": 213466880.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 1365.0,
+    "count": 50000.0,
+    "freq": 0.4318431541975894,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 50000.0,
+      "freq": 0.15517373993388953
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 150000.0,
+      "freq": 0.21984521870063378
+     },
+     {
+      "name": "collection_1_index_3",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 100000.0,
+      "freq": 0.19313788716788732
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": -1.8006179730559997,
+   "collection_1_index_1": -0.019825486317480046,
+   "collection_1_index_2": -0.02247615427231997,
+   "collection_1_index_3": -0.016902772442479952
+  }
+ },
+ {
+  "memory": 1000000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 127.0,
+    "count": 50000.0,
+    "freq": 0.016380948929724966,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 50000.0,
+      "freq": 0.12696087774565812
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 540.0,
+    "count": 50000.0,
+    "freq": 0.1420091878705989,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 50000.0,
+      "freq": 0.1866441404716316
+     },
+     {
+      "name": "collection_2_index_2",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 100000.0,
+      "freq": 0.3037641211026568
+     },
+     {
+      "name": "collection_2_index_3",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 150000.0,
+      "freq": 0.22424072387972957
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 2.0373293252348,
+   "collection_2": -32.4016039808,
+   "collection_1_index_1": -0.030079959098400222,
+   "collection_2_index_1": -0.02005192799332023,
+   "collection_2_index_2": -0.01282466277740002,
+   "collection_2_index_3": -0.027102752493840088
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 1365.0,
+    "count": 2500000.0,
+    "freq": 0.16160532334932304,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 25000000.0,
+      "freq": 0.7202483377459608
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 25000000.0,
+      "freq": 0.11814633890471621
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.997774015681792,
+   "collection_1_index_1": 0.8550459166217728,
+   "collection_1_index_2": 0.972943807719784
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 40.0,
+    "count": 2500000.0,
+    "freq": 0.06795242802082815,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 2500000.0,
+      "freq": 0.033872445603341975
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 15.0,
+      "distinct": 37500000.0,
+      "freq": 0.4146891454460427
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 4000.0,
+    "count": 1000.0,
+    "freq": 0.18556046430379924,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.2979255166259879
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.942416855018092,
+   "collection_2": 0.19706126223999998,
+   "collection_1_index_1": 0.9249448327570664,
+   "collection_2_index_1": 0.0005588447879599778,
+   "collection_1_index_2": 0.889519417136448
+  }
+ },
+ {
+  "memory": 50000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 40.0,
+    "count": 500000.0,
+    "freq": 0.1684902475020833,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 500000.0,
+      "freq": 0.19190450569939527
+     },
+     {
+      "name": "collection_1_index_2",
+      "primary": false,
+      "mult": 1.0,
+      "distinct": 500000.0,
+      "freq": 0.11086093802919329
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 540.0,
+    "count": 2500000.0,
+    "freq": 0.04053607078702708,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 25000000.0,
+      "freq": 0.037691765065428
+     },
+     {
+      "name": "collection_2_index_2",
+      "primary": false,
+      "mult": 10.0,
+      "distinct": 25000000.0,
+      "freq": 0.11372038146015043
+     }
+    ]
+   },
+   {
+    "name": "collection_3",
+    "doc_size": 1365.0,
+    "count": 1000.0,
+    "freq": 0.014013586804897041,
+    "indexes": [
+     {
+      "name": "collection_3_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 1000.0,
+      "freq": 0.014770244082300906
+     },
+     {
+      "name": "collection_3_index_2",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 3000.0,
+      "freq": 0.11083257292591023
+     },
+     {
+      "name": "collection_3_index_3",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 3000.0,
+      "freq": 0.19717968764361443
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.47869333731046004,
+   "collection_2": 0.99617585118184,
+   "collection_3": 0.429716897776,
+   "collection_1_index_1": 0.23230921783344005,
+   "collection_3_index_1": 0.007799267378959862,
+   "collection_1_index_2": 0.21833611024441602,
+   "collection_2_index_1": 0.9762347566016464,
+   "collection_2_index_2": 0.9315775078571248,
+   "collection_3_index_2": 0.001670735327040096,
+   "collection_3_index_3": 0.0009385468652000073
+  }
+ },
+ {
+  "memory": 1000000000.0,
+  "collections": [
+   {
+    "name": "collection_1",
+    "doc_size": 540.0,
+    "count": 7500000.0,
+    "freq": 0.0923510769182279,
+    "indexes": [
+     {
+      "name": "collection_1_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 7500000.0,
+      "freq": 0.14294038436449008
+     }
+    ]
+   },
+   {
+    "name": "collection_2",
+    "doc_size": 4000.0,
+    "count": 50000.0,
+    "freq": 0.13288314766633788,
+    "indexes": [
+     {
+      "name": "collection_2_index_1",
+      "primary": true,
+      "mult": 1.0,
+      "distinct": 50000.0,
+      "freq": 0.08885601611632848
+     },
+     {
+      "name": "collection_2_index_2",
+      "primary": false,
+      "mult": 3.0,
+      "distinct": 150000.0,
+      "freq": 0.041454727057872204
+     },
+     {
+      "name": "collection_2_index_3",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 100000.0,
+      "freq": 0.11146797907279228
+     }
+    ]
+   },
+   {
+    "name": "collection_3",
+    "doc_size": 4000.0,
+    "count": 50000.0,
+    "freq": 0.17688231847376387,
+    "indexes": [
+     {
+      "name": "collection_3_index_1",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 100000.0,
+      "freq": 0.06708453578286652
+     },
+     {
+      "name": "collection_3_index_2",
+      "primary": false,
+      "mult": 2.0,
+      "distinct": 100000.0,
+      "freq": 0.1460798145473207
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "collection_1": 0.885342876992,
+   "collection_2": 0.21154628804800002,
+   "collection_3": 0.16774934750400006,
+   "collection_1_index_1": 0.12062118234178676,
+   "collection_2_index_1": 0.0014542361249598734,
+   "collection_2_index_2": 0.005004507505040001,
+   "collection_2_index_3": 0.0012343544079999047,
+   "collection_3_index_1": 0.0020590734380799836,
+   "collection_3_index_2": 0.0009386842472799417
+  }
+ }
+]
