@@ -118,8 +118,12 @@ public class Hyperedge extends HGSimpleSubgraph  {
 		}
 		if(incoming.size() != other.incoming.size())
 			return false;
-		for (int i=0;i<incoming.size();i++)
-			if(!incoming.get(i).getPersistent().equals(other.incoming.get(i).getPersistent()))
+		for (int i = 0; i < incoming.size(); i++) {
+			// (missing braces made this loop's body the arity check below, so parents were
+			// never compared)
+			if (!incoming.get(i).getPersistent().equals(other.incoming.get(i).getPersistent()))
+				return false;
+		}
 		if (getArity() != other.getArity())
 			return false;
 		for (int i = 0; i < getArity(); i++)

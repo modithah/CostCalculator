@@ -13,12 +13,16 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.hypergraphdb.HGHandle;
+import org.hypergraphdb.HGQuery.hg;
 import org.hypergraphdb.HyperGraph;
 import org.hypergraphdb.util.Pair;
 
 import edu.upc.essi.catalog.core.constructs.Atom;
 import edu.upc.essi.catalog.core.constructs.Hyperedge;
 import edu.upc.essi.catalog.core.constructs.QueryFrequencies;
+import edu.upc.essi.catalog.core.constructs.Relationship;
+import edu.upc.essi.catalog.enums.AtomTypeEnum;
 import edu.upc.essi.catalog.ops.Graphoperations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +41,9 @@ public class QueryCalculator {
 		Atom dummy = new Atom("~dummy");
 		initializeFreqMap(firstLevels, globalfrequencies, dummy);
 
+		int queryIndex = -1;
 		for (Pair<Double, ArrayList<Atom>> pair : workload) {
+			queryIndex++;
 
 			HashMap<Hyperedge, Map<Atom, Double>> frequencies = new HashMap<Hyperedge, Map<Atom, Double>>();
 			initializeFreqMap(firstLevels, frequencies, dummy);
@@ -51,28 +57,14 @@ public class QueryCalculator {
 			if (candidatesWithRoot.size() >= 1) { // get the smallest or the only collection can change to biggest
 													// intersection
 				winners.add(candidatesWithRoot.get(0));
-			} else if (candidatesWithRoot.size() == 0) { // no collection with the selection as the root
-				HashMap<Hyperedge, Set> intersections = new HashMap<>();
-				firstLevels.stream().forEach(f -> {
-					Set<Atom> set = new HashSet<>();
-					set.addAll(f.getMultipliers().keySet());
-					set.retainAll(remaining);
-					intersections.put(f, set);
-				});
-
-				boolean firstRound = true;
-
-				Hyperedge winner = null;
-				// currently biggeest intersection can change to size
-				for (Hyperedge hyperedge : intersections.keySet()) {
-					if (firstRound) {
-						winner = hyperedge;
-						firstRound = false;
-					} else if (intersections.get(winner).size() < intersections.get(hyperedge).size()) {
-						winner = hyperedge;
-					}
-				}
-				winners.add(winner);
+			} else {
+				// No collection stores the selection atom, so the query cannot be answered. (This
+				// used to pick the collection with the largest overlap and then crash on the
+				// missing selection atom.) Keep an empty entry so that query costs stay aligned
+				// with the workload; CostCalculator charges it the worst case.
+				result.addQueryFrequency(pair.getSecond(), frequencies);
+				result.addUnanswered(queryIndex);
+				continue;
 			}
 
 			if (!winners.isEmpty()) {
@@ -82,9 +74,12 @@ public class QueryCalculator {
 				double colValue = entry.get(dummy);
 				double keyValue = entry.get(remaining.get(0));
 				keyValue = keyValue + freq;
-				int rootEntries = ((Atom) graph.get(((Hyperedge) graph.get(first.findAll().get(0))).getRoot()))
-						.getCount(); // need to change for multiple entries
-				colValue = colValue + freq * first.getMultipliers().get(remaining.get(0)) / rootEntries;
+				// documents read = instances of the selected atom / its distinct values, i.e. how
+				// many documents hold one given value. (This used to divide by the number of
+				// documents, so every reference inside a document counted as a document read,
+				// e.g. 125000 reads to find one user in a region document listing its users.)
+				colValue = colValue + freq * first.getMultipliers().get(remaining.get(0))
+						/ distinctValues(graph, remaining.get(0));
 				entry.put(dummy, colValue);
 				entry.put(remaining.get(0), keyValue);
 				frequencies.put(first, entry);
@@ -93,9 +88,13 @@ public class QueryCalculator {
 //					logger.info(remaining);
 					Hyperedge main = winners.poll();
 //					logger.info(main);
-					Set<Atom> covered = new HashSet<>();
-					covered.addAll(main.getMultipliers().keySet());
-					covered.retainAll(remaining);
+					// covered atoms in query order (deterministic, unlike a HashSet)
+					Set<Atom> covered = new java.util.LinkedHashSet<>();
+					for (Atom a : remaining) {
+						if (main.getMultipliers().containsKey(a)) {
+							covered.add(a);
+						}
+					}
 					remaining.removeAll(covered);
 
 					Iterator<Atom> it = covered.iterator();
@@ -121,8 +120,7 @@ public class QueryCalculator {
 									keyValue = keyValue + rootEntry.get(dummy); // key is accessed the same frequency as
 																				// the
 																				// parent collection
-									rootEntries = ((Atom) graph
-											.get(((Hyperedge) graph.get(first.findAll().get(0))).getRoot())).getCount(); // need
+									double distinct = distinctValues(graph, atm); // need
 																															// to
 																															// change
 																															// for
@@ -131,7 +129,7 @@ public class QueryCalculator {
 
 									// ((Atom) graph.get(first.getRoot())).getCount();
 									colValue = colValue
-											+ rootEntry.get(dummy) * first.getMultipliers().get(atm) / rootEntries;
+											+ rootEntry.get(dummy) * first.getMultipliers().get(atm) / distinct;
 									entry.put(dummy, colValue);
 									entry.put(atm, keyValue);
 									frequencies.put(first, entry);
@@ -147,6 +145,9 @@ public class QueryCalculator {
 
 				}
 
+				if (!remaining.isEmpty()) {
+					result.addUnanswered(queryIndex); // some projections cannot be reached
+				}
 				result.addQueryFrequency(pair.getSecond(), frequencies);
 				for (Hyperedge hyperedge : frequencies.keySet()) {
 					Map<Atom, Double> localCol = frequencies.get(hyperedge);
@@ -160,8 +161,6 @@ public class QueryCalculator {
 					globalfrequencies.put(hyperedge, globalCol);
 				}
 
-			} else {
-				logger.info("cant answer query");
 			}
 
 		}
@@ -197,6 +196,30 @@ public class QueryCalculator {
 
 	}
 
+
+	/**
+	 * Number of distinct values of an atom: the instance count of its entity (attributes take
+	 * the count of the entity that owns them).
+	 */
+	static double distinctValues(HyperGraph graph, Atom atom) {
+		HGHandle handle = Graphoperations.getAtomByName(graph, atom.getName());
+		Atom stored = handle == null ? atom : graph.get(handle);
+		if (stored.getType() == AtomTypeEnum.Class) {
+			return Math.max(stored.getCount(), 1);
+		}
+		if (handle != null) {
+			for (HGHandle rh : graph.findAll(hg.and(hg.type(Relationship.class), hg.incident(handle)))) {
+				Relationship r = graph.get(rh);
+				if (r.getTargetAt(1).equals(handle)) {
+					Atom owner = graph.get(r.getTargetAt(0));
+					if (owner.getType() == AtomTypeEnum.Class) {
+						return Math.max(owner.getCount(), 1);
+					}
+				}
+			}
+		}
+		return 1.0;
+	}
 
 	private static void initializeFreqMap(List<Hyperedge> firstLevels,
 										  HashMap<Hyperedge, Map<Atom, Double>> frequencies, Atom dummy) {

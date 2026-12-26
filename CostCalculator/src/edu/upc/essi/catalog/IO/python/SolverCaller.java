@@ -20,7 +20,7 @@ public final class SolverCaller {
 		JSONObject jsonObject =null;
 		try {
 
-			URL url = new URL("http://127.0.0.1:5000/api/v1/resources/books/all");
+			URL url = new URL(edu.upc.essi.catalog.constants.Const.SOLVER_URL);
 			HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 			conn.setRequestMethod("GET");
 			conn.setRequestProperty("Accept", "application/json");

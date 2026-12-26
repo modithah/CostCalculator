@@ -482,6 +482,7 @@ public final class Transformations {
                             set.remove(elementHandle);
                             graph.update(grandParent);
                             graph.update(set);
+                            return true; // (it used to fall through and report failure)
                         } else {
 //							TODO : do we create with atoms ??
                         }
@@ -672,12 +673,25 @@ public final class Transformations {
         return new Pair<Double, Double>(1.0, (double) classes.size());
     }
 
+    /**
+     * Utopia (0) and maximum query cost used to normalise the query objective.
+     *
+     * Uses {@link edu.upc.essi.catalog.cost.QueryBounds} (the all-miss cost of the normalised
+     * design) when it has been computed for the current run; otherwise falls back to the
+     * original estimate, which sums every instance reachable in the ER graph and is orders of
+     * magnitude larger than any real design's cost.
+     */
     public static Pair<Double, Double> getCostMinMax(HyperGraph graph,
                                                      ArrayList<Pair<Double, ArrayList<Atom>>> workload) {
+        edu.upc.essi.catalog.cost.QueryBounds bounds = edu.upc.essi.catalog.cost.QueryBounds.current();
+        if (bounds != null) {
+            return new Pair<Double, Double>(0.0, bounds.getTotal());
+        }
         double cost = 0.0;
 
         for (Pair<Double, ArrayList<Atom>> pair : workload) {
-            ArrayList<Atom> atomlist = pair.getSecond();
+            // copy: this used to empty the caller's query (and so the workload kept in CostResult)
+            ArrayList<Atom> atomlist = new ArrayList<>(pair.getSecond());
             Atom entry = atomlist.get(0);
             HashMap<Atom, Double> map = new HashMap<Atom, Double>();
             map.put(entry, 1.0);
@@ -691,13 +705,10 @@ public final class Transformations {
                 Atom atom = graph.get(current.getSecond());
                 if (atom.getType() == AtomTypeEnum.Class) {
 //				    	l.getMultiplicities();
-                    ArrayList<String> relorder = new ArrayList<>();
                     Atom atom1 = ((Atom) graph.get(l.getTargetAt(0)));
                     Atom atom2 = ((Atom) graph.get(l.getTargetAt(1)));
-                    relorder.add(atom1.getName());
-                    relorder.add(atom2.getName());
-                    Collections.sort(relorder);
-                    int index = relorder.indexOf(atom.getName());
+                    // multiplicities follow the declared direction (see CostOperations)
+                    int index = atom1 == atom ? 0 : 1;
                     Atom parentAtom = atom1 == atom ? atom2 : atom1;
 //						logger.info(parentAtom+"  "+map.get(parentAtom));
                     double val = l.getMultiplicities()[index] * map.get(parentAtom);

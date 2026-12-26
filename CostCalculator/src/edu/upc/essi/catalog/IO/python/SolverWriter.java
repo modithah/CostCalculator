@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.Optional;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.AnnotationIntrospector.ReferenceProperty.Type;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 
@@ -48,13 +47,16 @@ public class SolverWriter {
 		try {
 
 //			"C:\\Users\\Moditha\\Desktop\\ADBIS\\solve.py"
-			TabbedPrintStream writer = new TabbedPrintStream(new File("data/python/solve.py"));
+			File script = new File(edu.upc.essi.catalog.constants.Const.SOLVER_SCRIPT);
+			writeSpec(schema, memory, new File(script.getPath().replaceAll("\\.py$", "") + ".json"));
+			TabbedPrintStream writer = new TabbedPrintStream(script);
 			writeFixedContent(writer);
 			writer.println(1, "# Memory");
 			writer.println(1, "M=  " + memory);
 			writer.println();
 
 			writeCollectionIndexData(schema, collections, primaryIndexes, secondaryIndexes, writer);
+			writeMemoryGuards(collections, primaryIndexes, secondaryIndexes, writer);
 
 			writer.println();
 			writeSaturationSoverVariables(collections, primaryIndexes, secondaryIndexes, writer);
@@ -152,6 +154,68 @@ public class SolverWriter {
 		} catch (IOException e) {
 			logger.info("An error occurred.");
 			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * If every block fits in memory the saturation point is never reached and GEKKO returns
+	 * meaningless (e.g. negative) miss rates: report no misses. If not even the internal B-tree
+	 * levels fit, report all misses.
+	 */
+	private static void writeMemoryGuards(ArrayList<String> collections, ArrayList<String> primaryIndexes,
+			ArrayList<String> secondaryIndexes, TabbedPrintStream writer) {
+		ArrayList<String> full = new ArrayList<>();
+		ArrayList<String> fixed = new ArrayList<>();
+		ArrayList<String> all = new ArrayList<>();
+		for (String c : collections) {
+			full.add("1.1 * (" + c + "_leaf * dB + " + c + "_internal * dBint)");
+			fixed.add("1.1 * " + c + "_internal * dBint");
+			all.add(c);
+		}
+		ArrayList<String> indexes = new ArrayList<>(primaryIndexes);
+		indexes.addAll(secondaryIndexes);
+		for (String i : indexes) {
+			full.add("1.1 * (" + i + "_leaf * iB + " + i + "_internal * iBint)");
+			fixed.add("1.1 * " + i + "_internal * iBint");
+			all.add(i);
+		}
+		writer.println(1, "names = [" + String.join(", ", all.stream().map(s -> "'" + s + "'")
+				.toArray(String[]::new)) + "]");
+		writer.println(1, "if " + String.join(" + ", full) + " <= M:");
+		writer.println(2, "return {n: 0.0 for n in names}");
+		writer.println(1, "if " + String.join(" + ", fixed) + " >= M:");
+		writer.println(2, "return {n: 1.0 for n in names}");
+	}
+
+	/**
+	 * The same model as JSON, for API.py's SciPy fallback (GEKKO sometimes reports success with
+	 * impossible miss rates, e.g. negative ones). Names match the generated code.
+	 */
+	private static void writeSpec(ArrayList<ArrayList<DataIndexMetadata>> schema, double memory, File file)
+			throws IOException {
+		org.json.JSONArray cols = new org.json.JSONArray();
+		int collectionCounter = 1;
+		try {
+			for (ArrayList<DataIndexMetadata> col : schema) {
+				DataIndexMetadata data = col.stream().filter(m -> m.isData()).findFirst().get();
+				String prefix = "collection_" + collectionCounter++;
+				org.json.JSONArray indexes = new org.json.JSONArray();
+				int indexCounter = 1;
+				for (DataIndexMetadata meta : col) {
+					if (!meta.isData()) {
+						indexes.put(new org.json.JSONObject().put("name", prefix + "_index_" + indexCounter++)
+								.put("primary", meta.getDataType() == DataType.UUID).put("mult", meta.getSizeOrMult())
+								.put("distinct", meta.getDistinctCount()).put("freq", meta.getFrequency()));
+					}
+				}
+				cols.put(new org.json.JSONObject().put("name", prefix).put("doc_size", data.getSizeOrMult())
+						.put("count", data.getDistinctCount()).put("freq", data.getFrequency()).put("indexes", indexes));
+			}
+			try (FileWriter w = new FileWriter(file)) {
+				w.write(new org.json.JSONObject().put("memory", memory).put("collections", cols).toString(1));
+			}
+		} catch (org.json.JSONException e) {
+			throw new IOException(e);
 		}
 	}
 
@@ -332,10 +396,11 @@ public class SolverWriter {
 		for (String string : collections) {
 			writer.println(1, string + "_prob == ");
 			ArrayList<String> indexes = new ArrayList<>();
-			primaryIndexes.stream().filter(s -> s.contains(string)).forEach(idx -> {
+			// exact prefix: contains("collection_1") also matched collection_10_index_*
+			primaryIndexes.stream().filter(s -> s.startsWith(string + "_index_")).forEach(idx -> {
 				indexes.add(idx + "_SF");
 			});
-			secondaryIndexes.stream().filter(s -> s.contains(string)).forEach(idx -> {
+			secondaryIndexes.stream().filter(s -> s.startsWith(string + "_index_")).forEach(idx -> {
 				indexes.add("( 1 - (1 - " + idx + "_SF) ** " + idx + "_mult)");
 			});
 

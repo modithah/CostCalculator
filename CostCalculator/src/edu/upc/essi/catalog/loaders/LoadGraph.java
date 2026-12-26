@@ -33,11 +33,10 @@ import edu.upc.essi.catalog.core.constructs.Relationship;
 import edu.upc.essi.catalog.enums.AtomTypeEnum;
 import edu.upc.essi.catalog.enums.HyperedgeTypeEnum;
 import edu.upc.essi.catalog.ops.Graphoperations;
-import edu.upc.essi.catalog.samples.BookSample;
 
 public class LoadGraph {
 
-	static final Logger logger = Logger.getLogger(BookSample.class);
+	static final Logger logger = Logger.getLogger(LoadGraph.class);
 	JSONObject jo;
 
 	public static void LoadBaseFromJSONFile(String filename,HyperGraph graph) {

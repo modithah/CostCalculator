@@ -70,7 +70,9 @@ private static final Logger logger = LoggerFactory.getLogger(MethodHandles.looku
         //String source = Const.HG_LOCATION_BOOK;
         File srcDir = new File(source.getStore().getDatabaseLocation());
         //String destination = Const.HG_LOCATION_BASE + foldername;
-        File destDir = new File(source.getStore().getDatabaseLocation() + File.separator + UUID.randomUUID().toString());
+        // copies are siblings of the source (they used to be created inside the source's
+        // directory, nesting deeper at every step), and are tracked so they can be deleted
+        File destDir = new File(srcDir.getAbsoluteFile().getParentFile(), UUID.randomUUID().toString());
         try {
             //logger.info(destDir);
 //			source.close();
@@ -83,7 +85,42 @@ private static final Logger logger = LoggerFactory.getLogger(MethodHandles.looku
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return new HyperGraph(destDir.getAbsolutePath());
+        return GraphRegistry.register(new HyperGraph(destDir.getAbsolutePath()));
+    }
+
+    /**
+     * Structural description of a design, used to recognise designs that were already
+     * explored: hyperedge types, root atoms, atoms and relationships, with children sorted, and
+     * without the database location or the (random, UUID-based) hyperedge names. The duplicate
+     * check used {@link #stringDesign}, which starts with the location, so it never matched.
+     */
+    public static String canonicalDesign(HyperGraph graph) {
+        List<String> collections = new ArrayList<>();
+        for (Hyperedge firstLevel : getAllFirstLevels(graph)) {
+            collections.add(canonical(graph, firstLevel));
+        }
+        Collections.sort(collections);
+        return String.join("\n", collections);
+    }
+
+    private static String canonical(HyperGraph graph, Hyperedge hyperedge) {
+        List<String> parts = new ArrayList<>();
+        for (HGHandle child : hyperedge.findAll()) {
+            Object o = graph.get(child);
+            if (o instanceof Hyperedge) {
+                parts.add(canonical(graph, (Hyperedge) o));
+            } else if (o instanceof Atom) {
+                parts.add("a:" + ((Atom) o).getName());
+            } else if (o instanceof Relationship) {
+                parts.add("r:" + ((Relationship) o).getIRI());
+            }
+        }
+        Collections.sort(parts);
+        String root = "";
+        if (hyperedge.getRoot() != null && graph.get(hyperedge.getRoot()) instanceof Atom) {
+            root = ((Atom) graph.get(hyperedge.getRoot())).getName();
+        }
+        return hyperedge.getType() + "(" + root + ")[" + String.join(",", parts) + "]";
     }
 
     public static HyperGraph revertGraph(HyperGraph graph, String foldername) {
